@@ -107,7 +107,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 footer{padding:8px max(3vw,16px) 28px;max-width:1280px;margin:0 auto;font-size:13px;color:var(--mut)}
 </style>
 <section class="charts">
-  <div><h3>Skola, % BVP</h3><p>Raudona – jau nugyventi metai, punktyras – kur link einama nieko nekeičiant, pilka – bazinis scenarijus.</p><svg class="ch" id="cDebt"></svg></div>
+  <div><h3>Skola, % BVP</h3><p>Raudona – jau praėję metai, punktyras – kur einama nieko nekeičiant, pilka – bazinis scenarijus.</p><svg class="ch" id="cDebt"></svg></div>
   <div><h3>Raudonųjų rožių partijos reitingas, %</h3><p>Rinkimuose reikia surinkti bent 20 %, kitaip koalicija subyra.</p><svg class="ch" id="cPop"></svg></div>
 </section>
 <footer>Ministras, partijos ir visi personažai išgalvoti, o reakcijos – žaidimo humoras, ne prognozė. Skolą, deficitą ir palūkanas skaičiuoja tas pats modelis kaip skolos projekcijų įrankyje (FM 2027 m. biudžeto projekto prognozė iki 2029 m.). Populiarumo taisyklės sugalvotos žaidimui. Dabartinės išlaidos – VDA duomenys pagal valdžios funkcijas (COFOG), 2024 m.; mokesčiai – 2029 m. FM prognozė.</footer>
@@ -176,10 +176,10 @@ const CARDS = {
   vmi: { t: 'Šešėlinė ekonomika', p: 'Mokesčių inspekcija siūlo investuoti į duomenų analitiką ir mažinti šešėlį.', o: [
     ['Investuoti', '', { pop: 0.5, cons: 0.15 }],
     ['Ne', '', { pop: 0 }]] },
-  bankai: { t: 'Bankų solidarumo įnašas', p: 'Bankų pelnai rekordiniai. Kolegos ministrai jau dalija tuos pinigus.', o: [
+  bankai: { t: 'Bankų solidarumo įnašas', p: 'Bankų pelnai rekordiniai. Kolegos ministrai jau dalijasi tais pinigais.', o: [
     ['Įvesti dvejiems metams', '', { pop: 1.5, consT: [0.15, 2] }],
     ['Ne', '', { pop: -0.5 }]] },
-  ecb: { t: 'ECB kelia palūkanas', p: 'Frankfurtas kovoja su infliacija. Skolintis brangiau trejus metus.', o: [
+  ecb: { t: 'ECB kelia palūkanas', p: 'Frankfurtas kovoja su infliacija. Trejus metus skolintis bus brangiau.', o: [
     ['Ramiai paaiškinti visuomenei', '', { pop: -0.5, rateT: [0.8, 3] }],
     ['Kaltinti Frankfurtą', '', { pop: 0.3, rateT: [0.8, 3] }]] },
   migracija: { t: 'Trūksta darbuotojų', p: 'Darbdaviai skundžiasi: gamyklos dirba viena pamaina.', o: [
@@ -188,7 +188,7 @@ const CARDS = {
   inovacijos: { t: 'Proveržio programa', p: 'Ekonomikos ministerija siūlo inovacijų programą. Pristatyme – 40 skaidrių ir žodis „ekosistema“.', o: [
     ['Finansuoti (0,2 % BVP)', 'augimas paspartėja po 2 m.', { pop: 0.3, cons: -0.2, g: [0.15, 2] }],
     ['Ne dabar', '', { pop: 0 }]] },
-  esfondai: { t: 'Baigiasi ES fondai', min: 2033, p: 'Naujas ES fondų laikotarpis mažesnis. Investicijoms trūksta 0,5 % BVP.', o: [
+  esfondai: { t: 'Baigiasi ES fondai', min: 2033, p: 'Naujojo ES fondų laikotarpio lėšų mažiau. Investicijoms trūksta 0,5 % BVP.', o: [
     ['Kompensuoti iš biudžeto', 'investicijos palaiko augimą', { pop: 0.5, cons: -0.5, g: [0.1, 1] }],
     ['Mažinti investicijas', 'augimas sulėtėja', { pop: -0.5, g: [-0.1, 1] }]] },
   skandalas: { t: 'Skandalas ministerijoje', p: 'Žurnalistai rado viešųjų pirkimų „optimizavimą“ pavaldžioje agentūroje.', o: [
@@ -315,7 +315,7 @@ function hud() {
 function intro() {
   S.phase = 'intro'; setScene(null);
   card.innerHTML = `<div class="yr">2029 m. gruodis</div><h2>Tu – naujasis finansų ministras</h2>
-  <p>Raudonųjų rožių partija laimėjo rinkimus, o tau atiteko sunkiausias kabinetas. Skola – ${nf(S.R.debt[A])} % BVP ir auga, gynybai skiriama 4,5 % BVP, visuomenė sensta.</p>
+  <p>Raudonųjų rožių partija laimėjo rinkimus, o tau atiteko sunkiausias postas. Skola – ${nf(S.R.debt[A])} % BVP ir auga, gynybai skiriama 4,5 % BVP, visuomenė sensta.</p>
   <p>Kiekvienos kadencijos pradžioje slankikliais sudarai biudžeto paketą – tos pačios sritys, o pačius pokyčius renkiesi pats. Paskui kasmet užklumpa netikėtumai. Rinkimai vyks ${ELECT.join(', ')} m., juose reikia bent ${NEED} %. Rinkėjai nepopuliarius sprendimus pamažu pamiršta, o dovanas prieš rinkimus prisimena. Kai reitingai krenta žemiau 24 %, kartą per kadenciją gali skubiai padidinti pensijas. Jei skola peržengs 100 % BVP, valstybei teks prašyti pagalbos.</p>
   <button class="go" id="start">Pradėti</button>`;
   $('start').onclick = startYear;
@@ -363,7 +363,7 @@ function showPackage() {
     rows.forEach(r => { if (!r.o && r.id !== 'def' && r.id !== 'adm') S.refAdd[r.id] = (S.refAdd[r.id] || 0) + sel[r.id]; const e = effOf(r); bal += balOf(e); pp += e.pop || 0; apply(e); if (sel[r.id]) ch.push(r.t.toLowerCase() + ' – ' + (r.o ? r.o[sel[r.id]][0].toLowerCase() : r.lab(sel[r.id]))); });
     S.shock += softPop(pp); S.R = run();
     S.log.push(`${y} m. paketas: ${ch.length ? ch.join(', ') : 'be pakeitimų'}`);
-    S.pkgGhost = bal >= 0.8 ? ['taupymas', `Paketas ${sg(bal, 1)} % BVP? Diržus – dar viena skylute. Tik žiūrėk, kad partijos kairysis sparnas nepradėtų tavęs vadinti dešiniuoju.`] :
+    S.pkgGhost = bal >= 0.8 ? ['taupymas', `Paketas ${sg(bal, 1)} % BVP? Diržą – dar viena skyle siauriau. Tik žiūrėk, kad partijos kairysis sparnas nepradėtų tavęs vadinti dešiniuoju.`] :
       bal <= -0.8 ? ['gerove', `${sg(bal, 1)} % BVP dovanų! Daugiau, daugiau – rinkėjai tai prisimins.`] : null;
     showCard();
   };
@@ -406,13 +406,13 @@ function choose(o) {
   const gr = ((1 + S.g[i] / 100) * (1 + R.mult[i] / 100) / (1 + (R.mult[i - 1] || 0) / 100) - 1) * 100;
   const msgs = []; let ghost = e.ghost || null, say = e.ghost === 'gerove' ? 'Daugiau, daugiau! Žmonės tai prisimins prie balsadėžių.' : '';
   const econ = Math.max(-2.5, Math.min(2.5, 0.8 * (gr - 2.5))); S.core += econ;
-  if (Math.abs(econ) >= 0.5) msgs.push(econ > 0 ? 'Ekonomika auga – rinkėjai jaučia tai piniginėse.' : 'Ekonomika prastėja – kaltas, aišku, finansų ministras.');
+  if (Math.abs(econ) >= 0.5) msgs.push(econ > 0 ? 'Ekonomika auga – rinkėjai tai jaučia savo piniginėse.' : 'Ekonomika prastėja – kaltas, aišku, finansų ministras.');
   S.core -= 0.2;
   const bal = R.bal[i], debt = R.debt[i], dd = debt - R.debt[i - 1];
-  if (bal < -3) { if (!S.flags.eu) { S.flags.eu = 1; S.core -= 1; if (!ghost) { ghost = 'briuselis'; say = 'Gerbiamas ministre, deficitas viršija 3 % BVP. Laukiame korekcinių priemonių plano. Su pagarba, Komisija.'; } } else S.core -= 0.2; }
+  if (bal < -3) { if (!S.flags.eu) { S.flags.eu = 1; S.core -= 1; if (!ghost) { ghost = 'briuselis'; say = 'Gerbiamasis ministre, deficitas viršija 3 % BVP. Laukiame korekcinių priemonių plano. Pagarbiai, Europos Komisija.'; } } else S.core -= 0.2; }
   if (R.prem[i] >= 0.6) { S.core -= 1.5; msgs.push(`Rinkos reikalauja ${nf(R.prem[i])} p. p. didesnių palūkanų.`); if (!ghost) { ghost = 'vilkas'; say = `Skola ${nf(debt)} %? Skolinsiu, bet ${nf(R.prem[i])} p. p. brangiau. Auuu.`; } }
   if (dd <= 0.2 && S.cons[i] >= 1 && !S.flags.taup) { S.flags.taup = 1; S.core -= 2; ghost = 'taupymas'; say = 'Skola nebedidėja? Puiku. Bet partijos kairysis sparnas jau kalba, kad tu persimetei į dešiniuosius.'; msgs.push('Partijoje – maištas prieš „dešinįjį posūkį“.'); }
-  if (gr >= 3.5 && (!ghost || ghost === 'briuselis')) { ghost = 'optimistas'; say = `Augimas ${nf(gr)} %! Liuks! Sakiau gi – fundamentai stiprūs.`; }
+  if (gr >= 3.5 && (!ghost || ghost === 'briuselis')) { ghost = 'optimistas'; say = `Augimas ${nf(gr)} %! Liuks! Sakiau gi – ekonomikos pamatai tvirti.`; }
   S.core += (rnd.next() - 0.5);
   const p = pop(), dp = p - S.popStart; S.popH[y] = p;
   S.log.push(`${y} – ${o[0][0].toLowerCase() + o[0].slice(1)}`);
@@ -440,7 +440,7 @@ function election() {
   S.phase = 'res';
   setScene('rinkimai', win ? `Raudonųjų rožių partija surinko ${nf(p)} % ir lieka valdančiojoje koalicijoje.` : `Raudonųjų rožių partija surinko tik ${nf(p)} %. Koalicija subyra.`);
   card.innerHTML = `<div class="yr">${y} m. Seimo rinkimai</div><h2>${win ? 'Perrinkti!' : 'Pralaimėjimas'}</h2>
-  <p>${win ? 'Premjeras paspaudžia ranką: „Lieki finansų ministru.“ Prasideda nauja kadencija ir naujas biudžeto paketas.' : 'Rytoj tavo kabinete jau sėdės opozicijos ministras.'}</p>
+  <p>${win ? 'Premjeras spaudžia ranką: „Lieki finansų ministru.“ Prasideda nauja kadencija ir naujas biudžeto paketas.' : 'Rytoj tavo kabinete jau sėdės opozicijos ministras.'}</p>
   <button class="go" id="next">${win ? 'Toliau' : 'Rezultatai'}</button>`;
   $('next').onclick = () => { if (!win) return end('lost'); S.core += 2; advance(); };
   hud();
@@ -452,7 +452,7 @@ function end(why) {
   let title, txt;
   if (why === 'bailout') { title = 'Gelbėjimo programa'; txt = `Skola peržengė 100 % BVP. Į Vilnių atvyksta kreditorių delegacija su storu aplanku sąlygų. Reitingas – ${nf(p)} %, bet jau nebesvarbu.`; }
   else if (why === 'lost') { title = 'Atsistatydinimas'; txt = `${Y[S.i]} m. rinkimuose partija surinko ${nf(p)} %. Skola tuo metu – ${nf(d)} % BVP. Įpėdinis gauna tavo biudžetą ir tavo problemas.`; }
-  else if (d <= 60 && slope <= 0.1) { title = 'Fiskalinė legenda'; txt = `Išbuvai iki 2045 m., skola – ${nf(d)} % BVP ir nebedidėja. Bazinis scenarijus būtų baigęsis ${nf(b45)} %.`; }
+  else if (d <= 60 && slope <= 0.1) { title = 'Fiskalinė legenda'; txt = `Išbuvai iki 2045 m., skola – ${nf(d)} % BVP ir nebedidėja. Baziniame scenarijuje skola būtų ${nf(b45)} %.`; }
   else if (d <= 75) { title = 'Atsakingas vairininkas'; txt = `Išbuvai iki 2045 m. Skola – ${nf(d)} % BVP (bazinis scenarijus – ${nf(b45)} %).`; }
   else if (d <= 92) { title = 'Problemos – įpėdiniams'; txt = `Išbuvai iki 2045 m., bet skola – ${nf(d)} % BVP ir dar auga ${nf(slope)} p. p. per metus.`; }
   else { title = 'Skolų kalno karalius'; txt = `Rinkėjai tave mylėjo, o skola pasiekė ${nf(d)} % BVP. Obligacijų rinkos vilkas siunčia atviruką.`; }
