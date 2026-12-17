@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finansų ministro metai</title>
+<meta name="claude:search" content="Satyrinis sprendimų žaidimas apie išgalvotą Lietuvos finansų ministrą, kuris 2030–2045 m. formuoja biudžetą. Kiekvienos kadencijos pradžioje sudarai biudžeto paketą, o kasmet atsakai į netikėtumus, o tikras skolos modelis parodo skolos, deficito ir augimo pasekmes, išgalvotos partijos populiarumą ir rinkimų baigtį. Tamsus ministerijos kabinetas, šmėklos ir ekonomistas optimistas, panašu į „Reigns“ tipo žaidimus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#15120e;--ink:#f3ece0;--mut:#b6ab99;--wall:#1e3a2f;--card:#fbfaf7;--cink:#1b1713;--red:#e0442e;--gold:#f2b632;--teal:#3fb6a8;--line:#3a332a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.hud h1{font-size:18px;margin-right:auto}
+.st{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}
+.st b{font-size:20px;color:var(--ink);line-height:1.1}
+@media(max-width:600px){.hud{position:static;gap:4px 16px}.hud h1{width:100%;font-size:17px}.st b{font-size:17px}}
+.pop{width:120px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.pop i{display:block;height:100%;background:var(--gold);transition:width .5s}
+</style>
+<header class="hud">
+  <h1>Finansų ministro metai</h1>
+  <div class="st">Metai<b id="hYear">2030</b></div>
+  <div class="st">Skola<b id="hDebt">–</b></div>
+  <div class="st">Balansas<b id="hBal">–</b></div>
+  <div class="st">Raudonųjų rožių partija<b id="hPop">–</b><div class="pop"><i id="hPopBar"></i></div></div>
+  <div class="st">Rinkimai<b id="hElec">–</b></div>
+</header>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:18px max(3vw,16px);max-width:1280px;margin:0 auto;align-items:start}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){.scene.scene{position:sticky;top:90px}}
+.scene{position:relative;align-self:start;border-radius:14px;overflow:hidden;background:var(--wall)}
+.scene svg{display:block;width:100%;height:auto}
+.bubble{position:absolute;right:3%;top:4%;max-width:52%;background:var(--card);color:var(--cink);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px rgb(0 0 0/.35);opacity:0;transform:translateY(-6px);transition:.35s}
+.bubble.on{opacity:1;transform:none}
+.bubble b{display:block;font-size:13px;color:var(--red);margin-bottom:2px}
+.ghost{transition:opacity .5s}
+@keyframes float{50%{transform:translateY(-8px)}}
+.floaty{animation:float 3s ease-in-out infinite}
+.card{background:var(--card);color:var(--cink);border-radius:14px;padding:clamp(18px,2.4vw,28px);box-shadow:0 10px 30px rgb(0 0 0/.35)}
+.card .yr{font-size:14px;color:#6d6458;font-weight:600}
+.card h2{font-size:clamp(24px,2.6vw,32px);margin:6px 0 10px}
+.card p{margin:0 0 14px;font-size:16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid #d9d2c5;background:#fff;color:var(--cink);border-radius:10px;padding:12px 14px;min-height:56px;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--red);transform:translateX(3px)}
+.opt b{display:block;font-size:16px}
+.opt span{display:block;font-size:13px;color:#6d6458;margin-top:2px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.res div{background:#f0ece4;border-radius:8px;padding:8px}
+.res small{display:block;font-size:13px;color:#6d6458}
+.res b{font-size:20px}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:48px;font-weight:600;font-size:16px}
+.go.alt{background:transparent;color:var(--cink);border:2px solid var(--cink);margin-left:8px}
+.up{color:#1f8a5b}.dn{color:#c2331f}
+.note{font-size:13px;color:#6d6458;margin-top:12px}
+.pkg{display:grid;gap:8px;margin-bottom:14px}
+@media(max-width:600px){.prev{top:6px}}
+.row{display:grid;gap:4px}
+.row>span{font-weight:600;font-size:15px}
+.row small{font-size:13px;color:#6d6458}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#ece7de;border-radius:10px;padding:4px}
+.seg button{border:0;background:transparent;color:var(--cink);border-radius:7px;min-height:40px;padding:6px 4px;font-size:14px;line-height:1.2}
+.seg button[aria-checked=true]{background:var(--cink);color:#fff;font-weight:600}
+.row>span{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row output{font-weight:400;font-size:14px;color:#6d6458}
+.row input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
+.row input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ece7de 0 min(var(--z),var(--p)),var(--red) min(var(--z),var(--p)) max(var(--z),var(--p)),#ece7de max(var(--z),var(--p)))}
+.row input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ece7de 0 min(var(--z),var(--p)),var(--red) min(var(--z),var(--p)) max(var(--z),var(--p)),#ece7de max(var(--z),var(--p)))}
+.row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--cink);border:3px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.3);margin-top:-9px}
+.row input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--cink);border:3px solid #fff}
+.ref{font-size:13px;color:#6d6458;margin-top:-2px}.ref b{color:var(--cink)}
+.tick{display:flex;justify-content:space-between;font-size:12px;color:#9a9287;margin-top:-4px}
+.prev{position:sticky;top:84px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px;padding:10px;border-radius:10px;background:#1b1713;color:#f3ece0}
+.lever{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff3d6;border:2px solid var(--gold)}
+.lever b{display:block}.lever span{display:block;font-size:13px;color:#6d6458;margin:2px 0 10px}
+.prev small{display:block;font-size:13px;color:#b6ab99}.prev b{font-size:22px}
+</style>
+<main class="game">
+  <div class="scene" id="scene">
+    <svg id="sv" viewBox="0 0 600 400" role="img" aria-label="Finansų ministro kabinetas"></svg>
+    <div class="bubble" id="bub" role="status"></div>
+  </div>
+  <div class="card" id="card"><div class="yr">Kraunama…</div></div>
+</main>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0 max(3vw,16px) 24px;max-width:1280px;margin:0 auto}
+@media(max-width:700px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts h3{font-size:17px;font-weight:600;margin-bottom:4px}
+.charts p{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.ch{width:100%;height:220px;display:block}
+.ch text{font:13px Rubik,sans-serif;fill:var(--mut)}
+footer{padding:8px max(3vw,16px) 28px;max-width:1280px;margin:0 auto;font-size:13px;color:var(--mut)}
+</style>
+<section class="charts">
+  <div><h3>Skola, % BVP</h3><p>Raudona – jau nugyventi metai, punktyras – kur link einama nieko nekeičiant, pilka – bazinis scenarijus.</p><svg class="ch" id="cDebt"></svg></div>
+  <div><h3>Raudonųjų rožių partijos reitingas, %</h3><p>Rinkimuose reikia surinkti bent 20 %, kitaip koalicija subyra.</p><svg class="ch" id="cPop"></svg></div>
+</section>
+<footer>Ministras, partijos ir visi personažai išgalvoti, o reakcijos – žaidimo humoras, ne prognozė. Skolą, deficitą ir palūkanas skaičiuoja tas pats modelis kaip skolos projekcijų įrankyje (FM 2027 m. biudžeto projekto prognozė iki 2029 m.). Populiarumo taisyklės sugalvotos žaidimui. Dabartinės išlaidos – VDA duomenys pagal valdžios funkcijas (COFOG), 2024 m.; mokesčiai – 2029 m. FM prognozė.</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const D = DATA.static, G = DATA.sodra, E = DebtEngine;
+const Y = D.years, n = Y.length, A = Y.indexOf(D.anc);
+const $ = id => document.getElementById(id);
+const nf = (v, d = 1) => v == null || !isFinite(v) ? '–' : v.toLocaleString('lt-LT', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sg = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '±') + nf(Math.abs(v), d);
+const ELECT = [2032, 2036, 2040, 2044], NEED = 20;
+const base = E.project(D, G, { premMode: 2, mult: true });
+
+// ---------- kadencijos paketas: tos pačios sritys kiekvieną kadenciją ----------
+// pens – diskretus pasirinkimas; kitos sritys – slankikliai (v – paketo dydis)
+const r2 = v => Math.round(v * 100) / 100;
+// rinkėjų reakcija: dovanos – mažėjanti grąža, nepopuliarūs sprendimai – didėjantis skausmas
+const gain = (v, a, vm) => a * v * (1 - 0.5 * v / vm), pain = (v, b, vm) => -b * v * (1 + 0.5 * v / vm);
+const PKG = [
+  { id: 'pens', first: true, t: 'Pensijų kryptis', o: [
+    ['Palikti kaip yra', 'pensija 2045 m. – 39 % atlyginimo', { pop: 0 }],
+    ['Indeksuoti visada', 'pensija 45 %, skola 2045 m. ~+9 p. p.', { pop: 4, rule: 'Y7' }],
+    ['Pensinis amžius 67 m.', 'pensija 44 %, skola ~−3 p. p.', { pop: -4, ra: '67' }]] },
+  { id: 'tax', t: 'Mokesčiai', min: -0.8, max: 1.2, step: 0.05,
+    lab: v => v > 0 ? `didinti ${nf(v, 2)} % BVP (NT, GPM, akcizai)` : v < 0 ? `mažinti ${nf(-v, 2)} % BVP (NPD, lengvatos)` : 'nekeisti',
+    eff: v => ({ cons: v, pop: v > 0 ? pain(v, 4, 1.2) : gain(-v, 6.67, 0.8), g: v > 0 ? [-0.05 * v, 1] : null }) },
+  { id: 'soc', t: 'Socialinė apsauga be senatvės pensijų', min: -0.6, max: 0.8, step: 0.05,
+    lab: v => v > 0 ? `dosniau: +${nf(v, 2)} % BVP išlaidų` : v < 0 ? `taupiau: −${nf(-v, 2)} % BVP` : 'nekeisti',
+    eff: v => ({ cons: -v, pop: v > 0 ? gain(v, 8.33, 0.8) : pain(-v, 6.67, 0.6) }) },
+  { id: 'hed', t: 'Sveikata ir švietimas', min: -0.6, max: 0.8, step: 0.05,
+    lab: v => v > 0 ? `daugiau: +${nf(v, 2)} % BVP` : v < 0 ? `mažiau: −${nf(-v, 2)} % BVP` : 'nekeisti',
+    eff: v => ({ cons: -v, pop: v > 0 ? gain(v, 6.67, 0.8) : pain(-v, 5.33, 0.6), g: v ? [v > 0 ? 0.125 * v : 0.1 * v, v > 0 ? 2 : 1] : null }) },
+  { id: 'def', t: 'Gynyba', min: -1, max: 1, step: 0.1,
+    lab: v => v > 0 ? `kelti ${nf(v)} p. p. BVP` : v < 0 ? `mažinti ${nf(-v)} p. p. BVP` : 'išlaikyti',
+    eff: v => ({ def: v, pop: v > 0 ? gain(v, 1.33, 1) : pain(-v, 5, 1) }) },
+  { id: 'adm', t: 'Valdininkų atlyginimai', min: 0, max: 30, step: 5,
+    lab: v => v ? `mažinti ${v} %` : 'nekeisti',
+    eff: v => ({ adm: v / 100, pop: gain(v / 100, 7.5, 0.3), g: v ? [-0.1 * v / 100, 1] : null }) },
+  { id: 'inv', t: 'Investicijos', min: -0.6, max: 0.8, step: 0.05,
+    lab: v => v > 0 ? `daugiau: +${nf(v, 2)} % BVP` : v < 0 ? `mažiau: −${nf(-v, 2)} % BVP` : 'nekeisti',
+    eff: v => ({ cons: -v, pop: v > 0 ? gain(v, 2.05, 0.8) : pain(-v, 2.5, 0.6), g: v ? [0.33 * v, v > 0 ? 2 : 1] : null }) }
+];
+const ADM0 = 806.5 / 79792.5 * 100;   // administravimo darbuotojų atlygis, % BVP (VDA, COFOG 01.1, 01.3, 01.6, 2024 m.)
+// atskaitos dydžiai, % BVP: VDA valdžios išlaidos pagal COFOG 2024 m.; mokesčiai – modelio 2029 m. (FM) be socialinių įmokų
+const REF = { tax: 23.5, soc: 6117.3 / 797.925, hed: (4548.9 + 4337.4) / 797.925, inv: 3326.5 / 797.925 };
+const refNow = id => id === 'def' ? S.def[S.i] : id === 'adm' ? ADM0 * S.admLeft : REF[id] + (S.refAdd[id] || 0);
+const refAfter = (id, v) => id === 'def' ? S.def[S.i] + v : id === 'adm' ? ADM0 * S.admLeft * (1 - v / 100) : REF[id] + (S.refAdd[id] || 0) + v;
+const CYC = [2030, 2033, 2037, 2041];
+
+// ---------- metiniai įvykiai ----------
+const CARDS = {
+  mokytojai: { t: 'Mokytojų streikas', p: 'Profsąjunga užėmė ministerijos koridorių ir reikalauja 20 % didesnių atlyginimų.', o: [
+    ['Patenkinti visus reikalavimus', '', { pop: 2, cons: -0.3 }],
+    ['Kompromisas: +10 %', '', { pop: 0.5, cons: -0.15 }],
+    ['Atsisakyti', '', { pop: -2.5 }]] },
+  sildymas: { t: 'PVM lengvata šildymui', p: 'Lengvata baigiasi. Spalis, šalta, o merai jau skambina.', o: [
+    ['Pratęsti', '', { pop: 1, cons: -0.15 }],
+    ['Leisti baigtis', '', { pop: -1.5, cons: 0.15 }]] },
+  energija: { t: 'Energijos kainų šokas', p: 'Šildymo sąskaitos dvigubėja. Žiniasklaida skaičiuoja, kiek kainuos sausis.', o: [
+    ['Kompensuoti visiems', 'vieneriems metams', { pop: 2, consT: [-0.5, 1] }],
+    ['Tikslinė parama', 'vieneriems metams', { pop: 0.5, consT: [-0.15, 1] }],
+    ['Rinka susireguliuos', '', { pop: -2.5 }]] },
+  vmi: { t: 'Šešėlinė ekonomika', p: 'Mokesčių inspekcija siūlo investuoti į duomenų analitiką ir mažinti šešėlį.', o: [
+    ['Investuoti', '', { pop: 0.5, cons: 0.15 }],
+    ['Ne', '', { pop: 0 }]] },
+  bankai: { t: 'Bankų solidarumo įnašas', p: 'Bankų pelnai rekordiniai. Kolegos ministrai jau dalija tuos pinigus.', o: [
+    ['Įvesti dvejiems metams', '', { pop: 1.5, consT: [0.15, 2] }],
+    ['Ne', '', { pop: -0.5 }]] },
+  ecb: { t: 'ECB kelia palūkanas', p: 'Frankfurtas kovoja su infliacija. Skolintis brangiau trejus metus.', o: [
+    ['Ramiai paaiškinti visuomenei', '', { pop: -0.5, rateT: [0.8, 3] }],
+    ['Kaltinti Frankfurtą', '', { pop: 0.3, rateT: [0.8, 3] }]] },
+  migracija: { t: 'Trūksta darbuotojų', p: 'Darbdaviai skundžiasi: gamyklos dirba viena pamaina.', o: [
+    ['Liberalizuoti imigraciją', 'augimas spartesnis', { pop: -1.5, g: [0.2, 1] }],
+    ['Griežtinti', 'augimas lėtesnis', { pop: 1, g: [-0.1, 1] }]] },
+  inovacijos: { t: 'Proveržio programa', p: 'Ekonomikos ministerija siūlo inovacijų programą. Pristatyme – 40 skaidrių ir žodis „ekosistema“.', o: [
+    ['Finansuoti (0,2 % BVP)', 'augimas paspartėja po 2 m.', { pop: 0.3, cons: -0.2, g: [0.15, 2] }],
+    ['Ne dabar', '', { pop: 0 }]] },
+  esfondai: { t: 'Baigiasi ES fondai', min: 2033, p: 'Naujas ES fondų laikotarpis mažesnis. Investicijoms trūksta 0,5 % BVP.', o: [
+    ['Kompensuoti iš biudžeto', 'investicijos palaiko augimą', { pop: 0.5, cons: -0.5, g: [0.1, 1] }],
+    ['Mažinti investicijas', 'augimas sulėtėja', { pop: -0.5, g: [-0.1, 1] }]] },
+  skandalas: { t: 'Skandalas ministerijoje', p: 'Žurnalistai rado viešųjų pirkimų „optimizavimą“ pavaldžioje agentūroje.', o: [
+    ['Atleisti vadovą', '', { pop: -0.5 }],
+    ['Ginti savus', '', { pop: -2.5 }]] },
+  reitingas: { t: 'Reitingų agentūra perspėja', minDebt: 65, p: 'Agentūra keičia Lietuvos reitingo perspektyvą į neigiamą.', o: [
+    ['Papildomas taupymas (+0,5 % BVP)', '', { pop: -2, cons: 0.5 }],
+    ['Ignoruoti', 'skolintis brangiau', { pop: 0, rate: 0.3 }]] },
+  sveikata: { t: 'Gripo epidemija', p: 'Ligoninės perpildytos, gydytojai dirba po dvi pamainas.', o: [
+    ['Papildomas finansavimas metams', '', { pop: 1.5, consT: [-0.2, 1] }],
+    ['Išsiversti su tuo, kas yra', '', { pop: -1.5 }]] },
+  pensija13: { t: '13-oji pensija', pre: true, p: 'Iki rinkimų liko metai. Partijos štabas turi idėją, kuri telpa į vieną plakatą.', o: [
+    ['Mokėti kasmet', '', { pop: 3, cons: -0.35, ghost: 'gerove' }],
+    ['Vienkartinė išmoka', '', { pop: 1.5, consT: [-0.35, 1] }],
+    ['Ne, biudžetas – ne rinkimų kampanija', '', { pop: -1 }]] },
+  npd: { t: 'Rinkiminis NPD', pre: true, p: 'Opozicija siūlo didinti neapmokestinamąjį pajamų dydį. Reitingai šoktelėtų, bet kas mokės?', o: [
+    ['Didinti visiems', '', { pop: 2.5, cons: -0.4 }],
+    ['Tik mažas pajamas gaunantiems', '', { pop: 1, cons: -0.15 }],
+    ['Ne', '', { pop: -1 }]] },
+  recesija: { t: 'Pasaulinė recesija!', p: 'Eksportas smunka, įmonės atleidžia darbuotojus. Šiemet BVP mažės.', o: [
+    ['Fiskalinis stimulas: 1 % BVP 2 m.', 'didesnis deficitas, mažesnis nuosmukis', { pop: 1, consT: [-1, 2] }],
+    ['Laikytis plano', '', { pop: -2 }]] }
+};
+
+// ---------- šmėklos ir veikėjai (SVG) ----------
+const GH = {
+  taupymas: { who: 'Taupymo šmėkla', svg: `<g opacity=".92"><path d="M470 330 C470 230 480 170 520 170 C560 170 570 230 570 330 L558 318 L546 332 L533 318 L520 332 L507 318 L494 332 L482 318 Z" fill="#c9d1d6"/><path d="M520 170 C560 170 570 230 570 330 L558 318 L546 332 L540 326 C552 260 548 200 520 170Z" fill="#9fabb3"/><circle cx="505" cy="215" r="7" fill="#1b1713"/><circle cx="535" cy="215" r="7" fill="#1b1713"/><path d="M505 245 q15 -8 30 0" stroke="#1b1713" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(455 255) rotate(-25)"><rect x="0" y="-4" width="58" height="8" rx="3" fill="#6b7780"/><rect x="0" y="6" width="58" height="8" rx="3" fill="#8a97a0"/><circle cx="-6" cy="0" r="9" fill="none" stroke="#e0442e" stroke-width="5"/><circle cx="-6" cy="16" r="9" fill="none" stroke="#e0442e" stroke-width="5"/></g></g>` },
+  gerove: { who: 'Gerovės šmėkla', svg: `<g><path d="M470 330 C470 230 480 170 520 170 C560 170 570 230 570 330 L558 318 L546 332 L533 318 L520 332 L507 318 L494 332 L482 318 Z" fill="#f6cf6a" opacity=".93"/><path d="M520 170 C560 170 570 230 570 330 L558 318 L546 332 L540 326 C552 260 548 200 520 170Z" fill="#e0a92e" opacity=".9"/><circle cx="505" cy="215" r="7" fill="#1b1713"/><circle cx="535" cy="215" r="7" fill="#1b1713"/><path d="M503 238 q17 16 34 0" stroke="#1b1713" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="440" y="262" width="44" height="36" rx="3" fill="#e0442e"/><rect x="458" y="262" width="8" height="36" fill="#f6cf6a"/><path d="M462 262 c-14 -16 -22 0 0 0 c14 -16 22 0 0 0" stroke="#f6cf6a" stroke-width="4" fill="none"/></g>` },
+  optimistas: { who: 'Ekonomistas optimistas', svg: `<g><rect x="452" y="190" width="70" height="52" rx="4" fill="#fbfaf7"/><path d="M460 232 L478 220 L492 226 L512 200" stroke="#1f8a5b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M506 198 L514 198 L513 207" stroke="#1f8a5b" stroke-width="5" fill="none"/><path d="M520 330 L522 262 Q540 246 560 262 L562 330Z" fill="#3a6fb0"/><circle cx="541" cy="232" r="24" fill="#e7b98f"/><path d="M517 228 q24 -34 48 0 q-4 -20 -24 -22 q-20 2 -24 22z" fill="#7a4a2a"/><circle cx="532" cy="234" r="7" fill="none" stroke="#1b1713" stroke-width="2.5"/><circle cx="550" cy="234" r="7" fill="none" stroke="#1b1713" stroke-width="2.5"/><path d="M532 246 q9 8 18 0" stroke="#1b1713" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(566 262)"><rect x="0" y="6" width="20" height="18" rx="5" fill="#e7b98f"/><rect x="5" y="-12" width="8" height="22" rx="4" fill="#e7b98f"/></g></g>` },
+  vilkas: { who: 'Obligacijų rinkos vilkas', svg: `<g><path d="M480 330 L486 262 Q520 244 554 262 L560 330Z" fill="#2b2b33"/><path d="M512 262 L520 300 L528 262Z" fill="#e0442e"/><path d="M488 200 L478 160 L506 186 Z M552 200 L562 160 L534 186Z" fill="#6f6a66"/><path d="M486 205 Q520 170 554 205 L548 238 Q534 262 520 266 Q506 262 492 238Z" fill="#8b857f"/><path d="M506 236 Q520 270 534 236 Q520 246 506 236Z" fill="#d8d2cb"/><circle cx="505" cy="214" r="5" fill="#f2b632"/><circle cx="535" cy="214" r="5" fill="#f2b632"/><circle cx="520" cy="240" r="5" fill="#1b1713"/></g>` },
+  briuselis: { who: 'Laiškas iš Briuselio', svg: `<g class="floaty"><rect x="452" y="200" width="120" height="80" rx="6" fill="#fbfaf7"/><path d="M452 206 L512 248 L572 206" stroke="#c8c0b2" stroke-width="3" fill="none"/><circle cx="512" cy="250" r="22" fill="#2850a8"/>${Array.from({ length: 12 }, (_, k) => `<circle cx="${512 + 14 * Math.cos(k * Math.PI / 6)}" cy="${250 + 14 * Math.sin(k * Math.PI / 6)}" r="2.2" fill="#f2c200"/>`).join('')}</g>` },
+  rinkimai: { who: 'Rinkimų naktis', svg: `<g><rect x="462" y="236" width="100" height="94" rx="6" fill="#fbfaf7"/><rect x="462" y="236" width="100" height="22" fill="#d9d2c5"/><rect x="492" y="242" width="40" height="6" rx="3" fill="#1b1713"/><g class="floaty"><rect x="494" y="186" width="36" height="46" rx="2" fill="#fff" stroke="#c8c0b2" stroke-width="2"/><path d="M502 206 l7 8 l14 -16" stroke="#e0442e" stroke-width="4" fill="none"/></g><text x="512" y="300" text-anchor="middle" font-size="16" font-weight="800" fill="#1b1713" font-family="Rubik">BALSUOK</text></g>` }
+};
+
+function scene(mood, ghost, year) {
+  const face = mood === 'happy' ? '<path d="M282 176 q18 14 36 0" stroke="#1b1713" stroke-width="4" fill="none" stroke-linecap="round"/>' :
+    mood === 'sad' ? '<path d="M284 184 q16 -10 32 0" stroke="#1b1713" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M334 140 q6 10 0 16 q-6 -6 0 -16z" fill="#7cc6f2"/>' :
+      '<path d="M286 180 h28" stroke="#1b1713" stroke-width="4" stroke-linecap="round"/>';
+  const night = year % 2 ? '#22314f' : '#1d2a45';
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1830"/><stop offset="1" stop-color="${night}"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4b2a"/><stop offset="1" stop-color="#4e2f1a"/></linearGradient><radialGradient id="lamp" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+  <rect width="600" height="400" fill="#1e3a2f"/><rect width="600" height="16" fill="#17302a"/>
+  <rect x="40" y="40" width="190" height="170" rx="4" fill="#3b2a1c"/><rect x="50" y="50" width="170" height="150" fill="url(#sky)"/>
+  <circle cx="186" cy="82" r="14" fill="#f3ece0"/><circle cx="192" cy="78" r="12" fill="url(#sky)"/>
+  <path d="M50 200 L50 160 L66 160 L66 140 L80 140 L80 168 L96 168 L96 126 L104 112 L112 126 L112 170 L132 170 L132 150 L150 150 L150 176 L170 176 L170 146 L184 146 L184 178 L220 178 L220 200Z" fill="#0c1222"/>
+  ${[[70, 150], [100, 140], [140, 160], [176, 158], [104, 156]].map(([x, y]) => `<rect x="${x}" y="${y}" width="5" height="6" fill="#ffd98a" opacity=".8"/>`).join('')}
+  <rect x="133" y="40" width="4" height="170" fill="#3b2a1c"/><rect x="40" y="123" width="190" height="4" fill="#3b2a1c"/>
+  <rect x="390" y="44" width="150" height="104" rx="3" fill="#b8925a"/><rect x="400" y="54" width="130" height="84" fill="#2b4a3d"/>
+  <path d="M400 138 L440 96 L470 120 L500 84 L530 112 L530 138Z" fill="#355c4b"/><circle cx="430" cy="76" r="9" fill="#e6c46b"/>
+  <g transform="translate(262 40)"><rect x="0" y="0" width="3" height="120" fill="#c8a24a"/><rect x="3" y="4" width="48" height="12" fill="#fdb913"/><rect x="3" y="16" width="48" height="12" fill="#006a44"/><rect x="3" y="28" width="48" height="12" fill="#c1272d"/></g>
+  <ellipse cx="122" cy="296" rx="120" ry="44" fill="url(#lamp)"/>
+  <g><path d="M230 330 L236 214 Q300 186 364 214 L370 330Z" fill="#2c3440"/><path d="M286 206 L300 250 L314 206Z" fill="#f3ece0"/><path d="M296 212 L300 262 L304 212 L300 206Z" fill="#c1272d"/>
+  <rect x="290" y="186" width="20" height="24" fill="#e2b48c"/><ellipse cx="300" cy="158" rx="38" ry="44" fill="#ecc29c"/>
+  <path d="M262 150 Q264 108 300 108 Q338 108 338 150 Q330 128 300 126 Q272 128 262 150Z" fill="#4a3426"/>
+  <circle cx="285" cy="156" r="11" fill="none" stroke="#1b1713" stroke-width="3"/><circle cx="315" cy="156" r="11" fill="none" stroke="#1b1713" stroke-width="3"/><path d="M296 156 h8" stroke="#1b1713" stroke-width="3"/>
+  <circle cx="285" cy="157" r="3.5" fill="#1b1713"/><circle cx="315" cy="157" r="3.5" fill="#1b1713"/>${face}</g>
+  <rect x="0" y="300" width="600" height="100" fill="url(#wood)"/><rect x="0" y="300" width="600" height="8" fill="#9a6538"/>
+  <g transform="translate(206 280) rotate(-4)"><rect width="110" height="34" rx="2" fill="#f3ece0"/><rect x="8" y="8" width="70" height="5" fill="#9a9287"/><rect x="8" y="18" width="88" height="4" fill="#c8c0b2"/><text x="102" y="28" text-anchor="end" font-family="Rubik" font-size="11" font-weight="800" fill="#c2331f">BIUDŽETAS ${year}</text></g>
+  <g transform="translate(330 268)"><rect x="0" y="8" width="64" height="40" rx="4" fill="#1b1713"/><rect x="5" y="13" width="54" height="30" fill="#2f3b4c"/><path d="M10 38 L22 28 L32 33 L44 20 L54 24" stroke="${mood === 'sad' ? '#e0442e' : '#3fb6a8'}" stroke-width="2.5" fill="none"/></g>
+  <g transform="translate(92 236)"><path d="M18 64 L30 0" stroke="#c8a24a" stroke-width="5"/><path d="M0 10 Q30 -24 60 10Z" fill="#1f6b4f"/><ellipse cx="18" cy="66" rx="22" ry="6" fill="#c8a24a"/></g>
+  <g transform="translate(470 270)"><rect width="40" height="36" rx="4" fill="#f3ece0"/><path d="M40 8 q14 0 14 12 q0 12 -14 12" stroke="#f3ece0" stroke-width="5" fill="none"/><rect x="6" y="6" width="28" height="5" fill="#6b4024"/></g>
+  <g class="ghost" id="gh">${ghost ? GH[ghost].svg : ''}</g>`;
+}
+
+// ---------- būsena ----------
+let S;
+const rnd = (() => { let s = 1; return { seed(v) { s = v >>> 0 || 1; }, next() { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; } }; })();
+const pop = () => Math.max(5, Math.min(45, S.core + S.shock));
+function newGame() {
+  rnd.seed(Date.now());
+  S = { i: A + 1, core: 28, shock: 0, popH: {}, cons: Array(n).fill(0), def: Array(n).fill(4.5), g: Array(n).fill(2.5), rate: Array(n).fill(4.6),
+    rule: 'A8', ra: '65', admLeft: 1, refAdd: {}, used: new Set(), flags: {}, R: null, phase: 'intro', log: [], pkg: null, pkgPop: 0 };
+  S.R = run();
+}
+const opts = (T = S) => ({ premMode: 2, mult: true, revShare: 50, rule: T.rule, ra: T.ra, consArr: T.cons, defArr: T.def, gArr: T.g, rateArr: T.rate });
+const run = (T) => E.project(D, G, opts(T));
+function apply(e, T = S) {
+  const i = T.i;
+  if (e.cons) for (let k = i; k < n; k++) T.cons[k] += e.cons;
+  if (e.adm) { const x = ADM0 * T.admLeft * e.adm; T.admLeft *= 1 - e.adm; for (let k = i; k < n; k++) T.cons[k] += x; }
+  if (e.consT) for (let k = i; k < Math.min(n, i + e.consT[1]); k++) T.cons[k] += e.consT[0];
+  if (e.def) for (let k = i; k < n; k++) T.def[k] += e.def;
+  if (e.g && e.g[0]) for (let k = i + e.g[1]; k < n; k++) T.g[k] += e.g[0];
+  if (e.rate) for (let k = i; k < n; k++) T.rate[k] += e.rate;
+  if (e.rateT) for (let k = i; k < Math.min(n, i + e.rateT[1]); k++) T.rate[k] += e.rateT[0];
+  if (e.rule) T.rule = e.rule; if (e.ra) T.ra = e.ra;
+}
+const balOf = (e, T = S) => (e.cons || 0) + (e.adm ? ADM0 * T.admLeft * e.adm : 0) + (e.consT ? e.consT[0] : 0) - (e.def || 0);
+const arrows = p => p >= 2 ? '▲▲' : p > 0 ? '▲' : p <= -2 ? '▼▼' : p < 0 ? '▼' : '•';
+function hint(e, txt) {
+  const h = [], bal = balOf(e);
+  if (Math.abs(bal) > 1e-9) h.push('Balansas ' + sg(bal, 2) + ' % BVP' + (e.consT ? ` (${e.consT[1]} m.)` : ''));
+  if (e.g && Math.abs(e.g[0]) >= 0.005) h.push('Augimas ' + sg(e.g[0], 2) + ' p. p.');
+  if (e.rate || e.rateT) h.push('Palūkanos ' + sg(e.rate || e.rateT[0]) + ' p. p.');
+  h.push('Reitingas ' + arrows(e.pop || 0));
+  return [txt, h.join(' · ')].filter(Boolean).join('. ');
+}
+const cycleOf = y => CYC.filter(c => c <= y).length - 1;
+function pickCard() {
+  const y = Y[S.i];
+  if (y > 2030 && !S.flags.rec && rnd.next() < 0.12) { S.flags.rec = y; return 'recesija'; }
+  const debt = S.R.debt[S.i - 1], pre = ELECT.includes(y + 1);
+  if (pre) { const p = ['pensija13', 'npd'].filter(k => k !== S.lastPre); const k = p[Math.floor(rnd.next() * p.length)]; S.lastPre = k; return k; }
+  const ok = k => !CARDS[k].pre && k !== 'recesija' && !S.used.has(k) && (!CARDS[k].min || y >= CARDS[k].min) && (!CARDS[k].minDebt || debt >= CARDS[k].minDebt);
+  let keys = Object.keys(CARDS).filter(ok);
+  if (!keys.length) { S.used.clear(); keys = Object.keys(CARDS).filter(ok); }
+  return keys[Math.floor(rnd.next() * keys.length)];
+}
+
+// ---------- ekranai ----------
+const card = $('card'), bub = $('bub');
+function setScene(ghost, say) {
+  const p = pop(), mood = p >= 27 ? 'happy' : p < NEED + 1 ? 'sad' : 'mid';
+  $('sv').innerHTML = scene(mood, ghost, Y[Math.min(S.i, n - 1)]);
+  if (ghost && say) { bub.innerHTML = `<b>${GH[ghost].who}</b>${say}`; bub.classList.add('on'); } else bub.classList.remove('on');
+}
+function hud() {
+  const i = Math.min(S.i, n - 1), j = S.phase === 'res' || S.phase === 'end' ? i : i - 1;
+  $('hYear').textContent = Y[i];
+  $('hDebt').textContent = nf(S.R.debt[j]) + ' %'; $('hBal').textContent = nf(S.R.bal[j]) + ' %';
+  $('hPop').textContent = nf(pop()) + ' %'; $('hPopBar').style.width = Math.min(100, pop() / 45 * 100) + '%';
+  const ne = ELECT.find(e => e >= Y[i]); $('hElec').textContent = ne ? ne + ' m.' : '–';
+  drawCharts();
+}
+function intro() {
+  S.phase = 'intro'; setScene(null);
+  card.innerHTML = `<div class="yr">2029 m. gruodis</div><h2>Tu – naujasis finansų ministras</h2>
+  <p>Raudonųjų rožių partija laimėjo rinkimus, o tau atiteko sunkiausias kabinetas. Skola – ${nf(S.R.debt[A])} % BVP ir auga, gynybai skiriama 4,5 % BVP, visuomenė sensta.</p>
+  <p>Kiekvienos kadencijos pradžioje slankikliais sudarai biudžeto paketą – tos pačios sritys, o pačius pokyčius renkiesi pats. Paskui kasmet užklumpa netikėtumai. Rinkimai vyks ${ELECT.join(', ')} m., juose reikia bent ${NEED} %. Rinkėjai nepopuliarius sprendimus pamažu pamiršta, o dovanas prieš rinkimus prisimena. Kai reitingai krenta žemiau 24 %, kartą per kadenciją gali skubiai padidinti pensijas. Jei skola peržengs 100 % BVP, valstybei teks prašyti pagalbos.</p>
+  <button class="go" id="start">Pradėti</button>`;
+  $('start').onclick = startYear;
+  hud();
+}
+function startYear() {
+  S.popStart = pop();
+  if (CYC.includes(Y[S.i])) showPackage(); else showCard();
+}
+function showPackage() {
+  S.phase = 'pkg';
+  const y = Y[S.i], c = cycleOf(y), end = ELECT[c] || 2045;
+  const rows = PKG.filter(r => !r.first || c === 0);
+  const sel = {}; rows.forEach(r => sel[r.id] = r.o ? 0 : 0);
+  const effOf = r => r.o ? r.o[sel[r.id]][2] : r.eff(sel[r.id]);
+  const base45 = S.R.debt[n - 1];
+  setScene(null);
+  const ctl = r => r.o ? `<div class="seg" role="radiogroup" aria-label="${r.t}">${r.o.map((o, k) => `<button type="button" role="radio" data-r="${r.id}" data-k="${k}">${o[0]}</button>`).join('')}</div>` :
+    `<input type="range" id="s-${r.id}" data-r="${r.id}" min="${r.min}" max="${r.max}" step="${r.step}" value="0" aria-label="${r.t}"><div class="tick"><span>${r.min < 0 ? sg(r.min) : '0'}</span>${r.min < 0 ? '<span>0</span>' : ''}<span>${sg(r.max, r.step < 1 ? 1 : 0)}${r.id === 'adm' ? ' %' : ''}</span></div>`;
+  card.innerHTML = `<div class="yr">${y}–${end} m. kadencija · biudžeto paketas</div><h2>${c === 0 ? 'Pirmasis biudžeto paketas' : 'Naujos kadencijos paketas'}</h2>
+  <p>Skola – ${nf(S.R.debt[S.i - 1])} % BVP, deficitas – ${nf(-S.R.bal[S.i - 1])} % BVP. Iki rinkimų ${end - y + 1} m. Slankikliais nustatyk, kiek ir kur keisti.</p>
+  <div class="prev" id="prev"></div>
+  <div class="pkg">${rows.map(r => `<div class="row"><span>${r.t}<output id="v-${r.id}"></output></span>${r.o ? '' : `<small class="ref" id="r-${r.id}"></small>`}${ctl(r)}<small id="h-${r.id}"></small></div>`).join('')}</div>
+  <button class="go" id="ok">Patvirtinti paketą</button> <button class="go alt" id="zero">Nieko nekeisti</button>`;
+  const upd = () => {
+    const T = { i: S.i, cons: S.cons.slice(), def: S.def.slice(), g: S.g.slice(), rate: S.rate.slice(), rule: S.rule, ra: S.ra, admLeft: S.admLeft };
+    let bal = 0, pp = 0;
+    rows.forEach(r => {
+      const e = effOf(r);
+      if (r.o) card.querySelectorAll(`[data-r="${r.id}"]`).forEach(b => b.setAttribute('aria-checked', +b.dataset.k === sel[r.id]));
+      else { $('v-' + r.id).textContent = r.lab(sel[r.id]); $('r-' + r.id).innerHTML = `Dabar ${nf(refNow(r.id), r.id === 'adm' ? 2 : 1)} % BVP` + (sel[r.id] ? ` → po paketo <b>${nf(refAfter(r.id, sel[r.id]), r.id === 'adm' ? 2 : 1)} %</b>` : ''); const el = $('s-' + r.id); el.style.setProperty('--p', ((sel[r.id] - r.min) / (r.max - r.min) * 100) + '%'); el.style.setProperty('--z', ((0 - r.min) / (r.max - r.min) * 100) + '%'); }
+      const b = balOf(e, T); $('h-' + r.id).textContent = r.o ? hint(e, r.o[sel[r.id]][1]) : (sel[r.id] ? hint(e, '') : '');
+      $('h-' + r.id).dataset.bal = b; $('h-' + r.id).dataset.pop = e.pop || 0;
+      bal += b; pp += e.pop || 0; apply(e, T);
+    });
+    const d45 = run(T).debt[n - 1];
+    $('prev').innerHTML = `<div><small>Balansas</small><b>${sg(bal, 2)}</b><small>% BVP</small></div><div><small>Skola 2045 m.</small><b>${nf(d45)} %</b><small>be paketo ${nf(base45)} %</small></div><div><small>Reitingas</small><b>${sg(softPop(pp))}</b><small>p. p. iškart</small></div>`;
+  };
+  card.querySelectorAll('.seg button').forEach(b => b.onclick = () => { sel[b.dataset.r] = +b.dataset.k; upd(); });
+  card.querySelectorAll('input[type=range]').forEach(el => el.oninput = () => { sel[el.dataset.r] = r2(+el.value); upd(); });
+  $('zero').onclick = () => { rows.forEach(r => { sel[r.id] = 0; if (!r.o) $('s-' + r.id).value = 0; }); upd(); };
+  upd();
+  $('ok').onclick = () => {
+    let bal = 0, pp = 0; const ch = [];
+    rows.forEach(r => { if (!r.o && r.id !== 'def' && r.id !== 'adm') S.refAdd[r.id] = (S.refAdd[r.id] || 0) + sel[r.id]; const e = effOf(r); bal += balOf(e); pp += e.pop || 0; apply(e); if (sel[r.id]) ch.push(r.t.toLowerCase() + ' – ' + (r.o ? r.o[sel[r.id]][0].toLowerCase() : r.lab(sel[r.id]))); });
+    S.shock += softPop(pp); S.R = run();
+    S.log.push(`${y} m. paketas: ${ch.length ? ch.join(', ') : 'be pakeitimų'}`);
+    S.pkgGhost = bal >= 0.8 ? ['taupymas', `Paketas ${sg(bal, 1)} % BVP? Diržus – dar viena skylute. Tik žiūrėk, kad partijos kairysis sparnas nepradėtų tavęs vadinti dešiniuoju.`] :
+      bal <= -0.8 ? ['gerove', `${sg(bal, 1)} % BVP dovanų! Daugiau, daugiau – rinkėjai tai prisimins.`] : null;
+    showCard();
+  };
+  hud();
+}
+const softPop = pp => Math.sign(pp) * (Math.abs(pp) <= 4 ? Math.abs(pp) : 4 + 0.5 * (Math.abs(pp) - 4));
+function showCard() {
+  S.phase = 'card';
+  const key = pickCard(); S.used.add(key); S.key = key;
+  const c = CARDS[key], y = Y[S.i];
+  if (key === 'recesija') { S.g[S.i] -= 3; if (S.i + 1 < n) S.g[S.i + 1] -= 1; }
+  const pg = S.pkgGhost; S.pkgGhost = null;
+  setScene(pg ? pg[0] : null, pg ? pg[1] : '');
+  card.innerHTML = `<div class="yr">${y} m. · ${ELECT.includes(y) ? 'rinkimų metai' : ELECT.includes(y + 1) ? 'metai iki rinkimų' : 'ėjimas ' + (S.i - A) + ' iš ' + (n - 1 - A)}</div><h2>${c.t}</h2><p>${c.p}</p>
+  <div class="opts">${c.o.map((o, k) => `<button class="opt" data-k="${k}" data-bal="${balOf(o[2]).toFixed(3)}" data-pop="${o[2].pop || 0}"><b>${o[0]}</b><span>${hint(o[2], o[1])}</span></button>`).join('')}</div>`;
+  card.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(c.o[+b.dataset.k]));
+  pensLever();
+  hud();
+}
+// Diskrecinis pensijų padidinimas: kai reitingas žemas, kartą per kadenciją (senatvės pensijos 6,9 % BVP × 5 % ≈ 0,35 % BVP)
+function pensLever() {
+  const y = Y[S.i], c = cycleOf(y);
+  if (pop() >= 24 || S.flags.pens === c) return;
+  const box = document.createElement('div'); box.className = 'lever';
+  box.innerHTML = `<b>Reitingai krenta. Skubus sprendimas?</b><span>Papildomai padidinti visas pensijas 5 %. Balansas −0,35 % BVP kasmet · Reitingas ▲▲ · kartą per kadenciją</span><button type="button" class="go" id="pens">Didinti pensijas</button>`;
+  card.appendChild(box);
+  $('pens').onclick = () => {
+    S.flags.pens = c; apply({ cons: -0.35 }); S.shock += 3; S.R = run();
+    S.log.push(`${y} – diskrecinis pensijų didinimas 5 %`);
+    setScene('gerove', 'Pensininkai – drausmingiausi rinkėjai. Jie tai prisimins!');
+    box.innerHTML = '<b>Pensijos padidintos 5 %.</b><span>Dabar atsakyk į šių metų klausimą.</span>'; hud();
+  };
+}
+function choose(o) {
+  const e = o[2], i = S.i, y = Y[i];
+  S.g[i] += (rnd.next() + rnd.next() + rnd.next() - 1.5) * 0.9;
+  apply(e); S.shock += e.pop || 0;
+  S.R = run();
+  const R = S.R;
+  const gr = ((1 + S.g[i] / 100) * (1 + R.mult[i] / 100) / (1 + (R.mult[i - 1] || 0) / 100) - 1) * 100;
+  const msgs = []; let ghost = e.ghost || null, say = e.ghost === 'gerove' ? 'Daugiau, daugiau! Žmonės tai prisimins prie balsadėžių.' : '';
+  const econ = Math.max(-2.5, Math.min(2.5, 0.8 * (gr - 2.5))); S.core += econ;
+  if (Math.abs(econ) >= 0.5) msgs.push(econ > 0 ? 'Ekonomika auga – rinkėjai jaučia tai piniginėse.' : 'Ekonomika prastėja – kaltas, aišku, finansų ministras.');
+  S.core -= 0.2;
+  const bal = R.bal[i], debt = R.debt[i], dd = debt - R.debt[i - 1];
+  if (bal < -3) { if (!S.flags.eu) { S.flags.eu = 1; S.core -= 1; if (!ghost) { ghost = 'briuselis'; say = 'Gerbiamas ministre, deficitas viršija 3 % BVP. Laukiame korekcinių priemonių plano. Su pagarba, Komisija.'; } } else S.core -= 0.2; }
+  if (R.prem[i] >= 0.6) { S.core -= 1.5; msgs.push(`Rinkos reikalauja ${nf(R.prem[i])} p. p. didesnių palūkanų.`); if (!ghost) { ghost = 'vilkas'; say = `Skola ${nf(debt)} %? Skolinsiu, bet ${nf(R.prem[i])} p. p. brangiau. Auuu.`; } }
+  if (dd <= 0.2 && S.cons[i] >= 1 && !S.flags.taup) { S.flags.taup = 1; S.core -= 2; ghost = 'taupymas'; say = 'Skola nebedidėja? Puiku. Bet partijos kairysis sparnas jau kalba, kad tu persimetei į dešiniuosius.'; msgs.push('Partijoje – maištas prieš „dešinįjį posūkį“.'); }
+  if (gr >= 3.5 && (!ghost || ghost === 'briuselis')) { ghost = 'optimistas'; say = `Augimas ${nf(gr)} %! Liuks! Sakiau gi – fundamentai stiprūs.`; }
+  S.core += (rnd.next() - 0.5);
+  const p = pop(), dp = p - S.popStart; S.popH[y] = p;
+  S.log.push(`${y} – ${o[0][0].toLowerCase() + o[0].slice(1)}`);
+  S.phase = 'res';
+  setScene(ghost, say);
+  const elect = ELECT.includes(y);
+  const tone = dd > 1.5 ? 'Skolos kalnas auga.' : dd > 0.3 ? 'Skola po truputį auga.' : dd >= -0.2 ? 'Skola beveik nejuda.' : 'Skola mažėja!';
+  card.innerHTML = `<div class="yr">${y} m. rezultatai</div><h2>${o[0]}</h2>
+  <p>${[tone, ...msgs].join(' ')}</p>
+  <div class="res"><div><small>Skola</small><b>${nf(debt)} %</b><small class="${dd > 0 ? 'dn' : 'up'}">${sg(dd)} p. p.</small></div>
+  <div><small>Balansas</small><b>${nf(bal)} %</b><small>BVP</small></div>
+  <div><small>Realusis augimas</small><b>${nf(gr)} %</b><small>${gr >= 2.5 ? 'virš' : 'žemiau'} vidurkio</small></div>
+  <div><small>Reitingas</small><b>${nf(p)} %</b><small class="${dp >= 0 ? 'up' : 'dn'}">${sg(dp)} p. p.</small></div></div>
+  <button class="go" id="next">${elect ? 'Į rinkimus' : y === Y[n - 1] ? 'Baigti' : 'Kiti metai'}</button>`;
+  $('next').onclick = () => {
+    if (debt > 100) return end('bailout');
+    if (elect) return election();
+    advance();
+  };
+  hud();
+}
+function advance() { S.shock *= 0.7; S.i++; if (S.i >= n) return end('done'); startYear(); }
+function election() {
+  const y = Y[S.i], p = pop(), win = Math.round(p * 10) / 10 >= NEED;
+  S.phase = 'res';
+  setScene('rinkimai', win ? `Raudonųjų rožių partija surinko ${nf(p)} % ir lieka valdančiojoje koalicijoje.` : `Raudonųjų rožių partija surinko tik ${nf(p)} %. Koalicija subyra.`);
+  card.innerHTML = `<div class="yr">${y} m. Seimo rinkimai</div><h2>${win ? 'Perrinkti!' : 'Pralaimėjimas'}</h2>
+  <p>${win ? 'Premjeras paspaudžia ranką: „Lieki finansų ministru.“ Prasideda nauja kadencija ir naujas biudžeto paketas.' : 'Rytoj tavo kabinete jau sėdės opozicijos ministras.'}</p>
+  <button class="go" id="next">${win ? 'Toliau' : 'Rezultatai'}</button>`;
+  $('next').onclick = () => { if (!win) return end('lost'); S.core += 2; advance(); };
+  hud();
+}
+function end(why) {
+  S.phase = 'end'; S.i = Math.min(S.i, n - 1);
+  const R = S.R, j = why === 'done' ? n - 1 : S.i, d = R.debt[j], b45 = base.debt[n - 1], p = pop();
+  const slope = R.debt[n - 1] - R.debt[n - 2];
+  let title, txt;
+  if (why === 'bailout') { title = 'Gelbėjimo programa'; txt = `Skola peržengė 100 % BVP. Į Vilnių atvyksta kreditorių delegacija su storu aplanku sąlygų. Reitingas – ${nf(p)} %, bet jau nebesvarbu.`; }
+  else if (why === 'lost') { title = 'Atsistatydinimas'; txt = `${Y[S.i]} m. rinkimuose partija surinko ${nf(p)} %. Skola tuo metu – ${nf(d)} % BVP. Įpėdinis gauna tavo biudžetą ir tavo problemas.`; }
+  else if (d <= 60 && slope <= 0.1) { title = 'Fiskalinė legenda'; txt = `Išbuvai iki 2045 m., skola – ${nf(d)} % BVP ir nebedidėja. Bazinis scenarijus būtų baigęsis ${nf(b45)} %.`; }
+  else if (d <= 75) { title = 'Atsakingas vairininkas'; txt = `Išbuvai iki 2045 m. Skola – ${nf(d)} % BVP (bazinis scenarijus – ${nf(b45)} %).`; }
+  else if (d <= 92) { title = 'Problemos – įpėdiniams'; txt = `Išbuvai iki 2045 m., bet skola – ${nf(d)} % BVP ir dar auga ${nf(slope)} p. p. per metus.`; }
+  else { title = 'Skolų kalno karalius'; txt = `Rinkėjai tave mylėjo, o skola pasiekė ${nf(d)} % BVP. Obligacijų rinkos vilkas siunčia atviruką.`; }
+  setScene(why === 'bailout' ? 'vilkas' : why === 'lost' ? null : d <= 75 ? 'optimistas' : 'gerove', why === 'done' && d <= 75 ? 'Liuks! Tikrai liuks.' : '');
+  const share = `Finansų ministro metai: ${title}. Skola ${nf(d)} % BVP, reitingas ${nf(p)} %.`;
+  card.innerHTML = `<div class="yr">Žaidimo pabaiga</div><h2>${title}</h2><p>${txt}</p>
+  <p class="note">Tavo sprendimai: ${S.log.join('; ')}.</p>
+  <button class="go" id="again">Žaisti dar kartą</button><button class="go alt" id="copy">Kopijuoti rezultatą</button>`;
+  $('again').onclick = () => { newGame(); intro(); };
+  $('copy').onclick = async e => { try { await navigator.clipboard.writeText(share); e.target.textContent = 'Nukopijuota'; } catch (err) { e.target.textContent = 'Nepavyko'; } };
+  hud();
+}
+
+// ---------- grafikai ----------
+function line(svgId, series, x0, x1, lo, hi, refs, step) {
+  const svg = $(svgId), W = svg.clientWidth || 500, H = svg.clientHeight || 220, m = { l: 34, r: 22, t: 10, b: 24 };
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Yp = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  let o = '';
+  const st = step || (hi - lo) / 4;
+  for (let v = lo; v <= hi + 1e-9; v += st) o += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="#3a332a"/><text x="${m.l - 5}" y="${Yp(v) + 4}" text-anchor="end">${Math.round(v)}</text>`;
+  for (let y = Math.ceil(x0 / 5) * 5; y <= x1; y += 5) o += `<text x="${X(y)}" y="${H - 6}" text-anchor="middle">${y}</text>`;
+  (refs || []).filter(r => r.y >= lo && r.y <= hi).forEach(r => o += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yp(r.y)}" y2="${Yp(r.y)}" stroke="${r.c || '#b6ab99'}" stroke-dasharray="3 4"/>`);
+  (refs || []).filter(r => r.v).forEach(r => o += `<line x1="${X(r.v)}" x2="${X(r.v)}" y1="${m.t}" y2="${H - m.b}" stroke="#3a332a" stroke-dasharray="2 3"/>`);
+  series.forEach(s => { let d = '', pen = false; s.pts.forEach(([x, v]) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Yp(v).toFixed(1); pen = true; });
+    o += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2.5}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>`;
+    if (s.dot && s.pts.length) { const [x, v] = s.pts[s.pts.length - 1]; o += `<circle cx="${X(x)}" cy="${Yp(v)}" r="5" fill="${s.c}"/>`; } });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = o;
+}
+function drawCharts() {
+  if (!S) return;
+  const R = S.R, last = S.phase === 'res' || S.phase === 'end' ? S.i : S.i - 1;
+  const yrs = Y.map((y, i) => i);
+  const played = yrs.filter(i => i <= last).map(i => [Y[i], R.debt[i]]);
+  const proj = yrs.filter(i => i >= last).map(i => [Y[i], R.debt[i]]);
+  const mx = Math.max(100, ...R.debt.map(v => v || 0));
+  line('cDebt', [{ pts: yrs.filter(i => i >= A).map(i => [Y[i], base.debt[i]]), c: '#6f665a', dash: '5 5', w: 2 },
+    { pts: proj, c: '#e0442e', dash: '4 5', w: 2 }, { pts: played, c: '#e0442e', w: 3.5, dot: true }], 2025, 2045, 0, Math.ceil(mx / 20) * 20, [{ y: 60 }], mx > 120 ? 40 : 20);
+  const pp = [[2029, 28], ...Object.entries(S.popH).map(([y, v]) => [+y, v])];
+  line('cPop', [{ pts: pp, c: '#f2b632', w: 3, dot: true }], 2029, 2045, 0, 40, [{ y: NEED, c: '#e0442e' }, ...ELECT.map(v => ({ v, y: -100 }))], 10);
+}
+const ro = new ResizeObserver(() => drawCharts()); ro.observe($('cDebt')); ro.observe($('cPop'));
+
+newGame(); intro();
+}
+</script>
+</body>
+</html>

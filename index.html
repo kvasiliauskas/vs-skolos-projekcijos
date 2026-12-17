@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lietuvos skolos projekcijos</title>
+<meta name="claude:search" content="Interaktyvus Lietuvos valdžios sektoriaus skolos projekcijų įrankis iki 2045 m. Keisdami augimo, palūkanų, gynybos, konsolidavimo, pensijų indeksavimo, pensinio amžiaus ir „Sodros“ rezervo prielaidas, iškart matote skolos, balanso ir palūkanų kelią, palyginti su baziniu scenarijumi. Panašus į fiskalinių projekcijų ar skolos tvarumo skaičiuokles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ebf0);--mut:light-dark(#5b6170,#9aa1b0);--line:light-dark(#dfe2e8,#2a2f39);--soft:light-dark(#f4f5f8,#171b22);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#6aaee8);--grey:light-dark(#9097a5,#6c7383)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+.band{padding-block:clamp(22px,3vw,44px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+small,.mut{color:var(--mut)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:10px}
+header h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch}
+#finding{font-size:clamp(18px,2vw,22px);margin:12px 0 0;max-width:62ch}
+.meta{margin-top:8px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.chips button{flex:none}}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Lietuvos valdžios sektoriaus skolos projekcijos iki 2045 m.</h1>
+  <p id="finding">Skaičiuojama…</p>
+  <p class="meta mut">Iki 2029 m. – FM 2027 m. biudžeto projekto prognozė (2026 m. spalis), vėliau – projekcija pagal jūsų prielaidas. Punktyrinė linija – bazinis scenarijus.</p>
+  <p class="meta"><a href="#prielaidos" style="color:var(--blue)">Keisti prielaidas</a> · <a href="#kaip" style="color:var(--blue)">Kaip tai veikia</a></p>
+  <div class="chips" id="presets" role="group" aria-label="Scenarijai"></div>
+</div></header>
+
+<style>
+main.band{padding-top:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:0;border-block:1px solid var(--line);margin-bottom:14px}
+.kpi{padding:12px 12px 12px 0}
+.kpi b{display:block;font-size:clamp(24px,2.6vw,32px);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut);display:block}
+.kpi i{font-style:normal;font-size:13px}
+.up{color:var(--red)}.down{color:var(--blue)}
+figure{margin:0 0 26px}
+figure h2{font-size:22px;margin-bottom:4px}
+figure p{margin:0 0 8px;color:var(--mut);font-size:15px}
+.chart{width:100%;height:340px;display:block;touch-action:pan-y}
+.chart.big{height:clamp(320px,44vh,460px)}
+.chart text{font:13px Literata,Georgia,serif;fill:var(--mut)}
+.chart .lab{font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.4;display:none;z-index:9;box-shadow:0 4px 14px rgb(0 0 0/.12)}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-left:1px solid var(--line);padding-left:20px}
+@media(max-width:980px){aside{position:static;max-height:none;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+aside h2{font-size:22px}
+details.grp{border-bottom:1px solid var(--line);padding:8px 0}
+details.grp summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.ctl{margin:10px 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.ctl output{font-weight:600;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+.ctl select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 8px;margin-top:4px}
+.ctl.chk label{justify-content:flex-start;align-items:center;min-height:44px;cursor:pointer}
+.ctl.chk input{width:20px;height:20px;accent-color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--ink);background:var(--bg);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+</style>
+<main class="band"><div class="wrap grid">
+  <section>
+    <div class="kpis" id="kpis"></div>
+    <figure>
+      <h2>VS skola, % BVP</h2>
+      <p>Faktas 2008–2025 m., FM prognozė 2026–2029 m., projekcija 2030–2045 m.</p>
+      <svg class="chart big" id="cDebt" role="img" aria-label="Skolos ir BVP santykis"></svg>
+    </figure>
+    <figure>
+      <h2>Balansas ir palūkanos, % BVP</h2>
+      <p>VS balansas, pirminis balansas (be palūkanų) ir palūkanų išlaidos.</p>
+      <svg class="chart" id="cBal" role="img" aria-label="Balansas ir palūkanos"></svg>
+    </figure>
+  </section>
+  <aside aria-label="Prielaidos" id="prielaidos">
+    <h2>Prielaidos</h2>
+    <p class="mut" style="font-size:14px;margin:4px 0 6px">Keičiamos nuo 2030 m. Rezultatai persiskaičiuoja iš karto.</p>
+    <div id="controls"></div>
+    <div class="acts">
+      <button class="btn" id="undo" type="button">Atšaukti</button>
+      <button class="btn" id="reset" type="button">Bazinis</button>
+      <button class="btn pri" id="share" type="button">Kopijuoti nuorodą</button>
+    </div>
+    <p class="mut" id="shareMsg" style="font-size:14px;min-height:22px;margin:6px 0 0"></p>
+  </aside>
+</div></main>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.soft{background:var(--soft)}
+.bars{margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bar .tr{position:relative;height:20px}
+.bar .tr::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--grey)}
+.bar .f{position:absolute;top:0;height:100%}
+.bar b{text-align:right}
+.bar.tot{font-weight:600;border-bottom:0}
+.solve{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:10px}
+.solve div b{display:block;font-size:30px;line-height:1.15}
+.solve div p{margin:4px 0 8px;font-size:15px}
+</style>
+<section class="band soft"><div class="wrap two">
+  <div>
+    <h2>Kas keičia skolą 2030–2045 m.</h2>
+    <p class="mut" style="margin:6px 0 0">Skolos ir BVP santykio pokyčio išskaidymas, p. p. BVP (sukaupta per 2030–2045 m.).</p>
+    <div class="bars" id="decomp"></div>
+  </div>
+  <div>
+    <h2>Kiek reikia pagerinti pirminį balansą</h2>
+    <p class="mut" style="margin:6px 0 0">Nuolatinis pagerinimas nuo 2030 m., įvedamas per tiek metų, kiek nurodyta prielaidose (dabar <span id="solveYears"></span>), papildomai prie jau nustatyto konsolidavimo.</p>
+    <div class="solve" id="solve"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <figure>
+    <h2>Pajamos ir pirminės išlaidos, % BVP</h2>
+    <p>Pajamos juda su mokesčių bazėmis, išlaidos – su gynyba, demografija ir „Sodros“ modeliu.</p>
+    <svg class="chart" id="cRev" role="img" aria-label="Pajamos ir pirminės išlaidos"></svg>
+  </figure>
+  <figure>
+    <h2>Pensijos ir „Sodros“ rezervas</h2>
+    <p>Senatvės pensijos ir neto darbo užmokesčio santykis (%) ir rezervas, palyginti su metinėmis „Sodros“ išlaidomis (%).</p>
+    <svg class="chart" id="cSodra" role="img" aria-label="Pakeitimo norma ir rezervas"></svg>
+  </figure>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+thead th{font-weight:600}
+tr.proj td{color:var(--ink)}tr.fc td{color:var(--mut)}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Rezultatai pagal metus</h2>
+  <div class="acts" style="margin:8px 0 12px">
+    <button class="btn" id="csv" type="button">Atsisiųsti CSV</button>
+    <button class="btn" id="copyCsv" type="button">Kopijuoti lentelę</button>
+  </div>
+  <div class="scroll"><table id="tbl"></table></div>
+</div></section>
+
+<style>
+.about{max-width:74ch}
+.about h2{font-size:28px;margin-bottom:10px}
+.about h3{font-size:19px;margin:22px 0 6px}
+.about p,.about li{font-size:16px}
+footer{font-size:14px}
+</style>
+<section class="band soft" id="kaip"><div class="wrap about">
+  <h2>Kaip tai veikia</h2>
+  <p>Įrankis atkartoja „Excel“ skaičiuoklę „VS_deficitai_ir_skola_prognozes_v6.xlsm“ (lapus „Variklis“, „Prognozės“ ir „Sodros“ modelį). Esant toms pačioms prielaidoms, rezultatai sutampa su „Excel“ rezultatais iki milijonosios procentinio punkto dalies.</p>
+  <h3>Du etapai</h3>
+  <p><b>Iki 2029 m.</b> balansas, palūkanos, skola ir BVP imami iš FM 2027 m. biudžeto projekto prognozės. <b>Nuo 2030 m.</b> pajamos juda su savo mokesčių bazėmis, išlaidos – su gynybos tikslu, demografija ir „Sodros“ modeliu, o palūkanos skaičiuojamos pagal skolos kohortas.</p>
+  <h3>Skola</h3>
+  <p>Skola = praėjusių metų skola − VS balansas + skolos ir deficito derinimas. Senoji (2025 m. pabaigos) skola išperkama pagal tikrą grąžinimų grafiką ir moka savo kuponą. Nauja skola skolinama 3, 5, 10 ir 20 metų terminui (20 / 25 / 30 / 25 %), todėl brangesnė palūkanų norma į palūkanų išlaidas persikelia palaipsniui. Skolos ir deficito derinimą po 2029 m. daugiausia lemia „Sodros“ rezervo kaupimas: kai perteklius investuojamas užsienyje, centrinė valdžia savo deficitą skolinasi rinkoje, todėl bendroji skola didėja tiek, kiek auga rezervas.</p>
+  <h3>Pajamos ir išlaidos</h3>
+  <ul>
+    <li>PVM ir akcizai auga su privačiu vartojimu, GPM – su darbo užmokesčio fondu, pelno mokestis – su BVP (pagal pasirinktus elastingumus). Kitos pajamos pastovios % BVP.</li>
+    <li>Sveikatos, ilgalaikės priežiūros, švietimo ir viešojo sektoriaus atlygio išlaidos keičiasi pagal gyventojų amžiaus struktūrą (VDA 2025 m. gruodžio projekcija).</li>
+    <li>Pensijų ir kitų „Sodros“ išmokų poveikis – iš „Sodros“ modelio: pensijų formulė, indeksavimo taisyklė (įskaitant oficialų tvarumo testą ir 75 % pertekliaus taisyklę) ir pensinis amžius.</li>
+  </ul>
+  <h3>Viešojo valdymo išlaidos</h3>
+  <p>Valstybės funkcijų klasifikatoriaus (COFOG) 01 grupė „Bendros valstybės paslaugos“ 2024 m. sudarė 2 806,5 mln. Eur. Iš jų 658 mln. Eur – palūkanos, kurios modelyje skaičiuojamos atskirai, todėl čia jos nemažinamos. Likę 2 148,5 mln. Eur (2,7 % BVP) – parinktis „Visos be palūkanų“. Į šią sumą patenka ir išlaidos, kurios nėra administravimas: 625 mln. Eur kitų einamųjų pervedimų (daugiausia, tikėtina, įmokos į ES biudžetą), 79 mln. Eur ekonominės pagalbos užsieniui ir 324 mln. Eur pagrindinių mokslinių tyrimų. Jas atėmus, lieka 1 120,9 mln. Eur (1,4 % BVP) – parinktis „Administravimas“: valdžios organai, mokesčių administravimas, užsienio reikalai ir bendrosios paslaugos.</p>
+  <p>Tai iliustracinis scenarijus. Ministerijų ir agentūrų administravimas, susijęs su sveikata, švietimu ar socialine apsauga, priskiriamas toms funkcijoms, todėl į COFOG 01 nepatenka. Kita vertus, visiškai panaikinus COFOG 01 išlaidas, nebūtų kam administruoti mokesčių ir rengti biudžeto. Sumažinimas laikomas išlaidų priemone: jis didina pirminį balansą ir, įjungus multiplikatorius, mažina BVP. Įvedamas per tiek metų, kiek nurodyta konsolidavimui. Šaltinis: VDA, „Valdžios sektoriaus išlaidos (ESS 2010) pagal COFOG“.</p>
+  <h3>Supaprastinimai</h3>
+  <ul>
+    <li>„Sodros“ modelis suskaičiuotas „Excel“ faile kiekvienam indeksavimo taisyklės ir pensinio amžiaus deriniui keturioms nominaliojo BVP augimo reikšmėms (2,5; 3,8; 5,1 ir 6,6 %). Kitoms prielaidoms rezultatai interpoliuojami pagal vidutinį nominalųjį augimą. Patikrinus su „Excel“, 2045 m. skola skyrėsi ne daugiau kaip 0,2 p. p. BVP. Kai nominalusis augimas mažesnis nei 2,5 % ar didesnis nei 6,6 %, naudojamas artimiausias taškas, todėl paklaida gali būti didesnė.</li>
+    <li>Prognozės laikotarpis (2026–2029 m.) fiksuotas: biudžeto rizikų scenarijaus ir kitų prognozės versijų čia nėra. Rizikos premija taikoma nuo 2030 m.</li>
+    <li>Pensinio amžiaus didinimas, kaip ir „Excel“ faile, pradedamas 2030 m.</li><li>Pajamų ir išlaidų grafike konsolidavimas padalytas tarp pajamų ir išlaidų pagal nustatytą pajamų priemonių dalį.</li>
+  </ul>
+  <h3>Šaltiniai</h3>
+  <p>FM 2027 m. biudžeto projekto prognozė; VDA (BVP, skola, gyventojų projekcija); „Sodros“ duomenys; EK 2024 m. senėjimo ataskaita. Įrankis nėra oficiali prognozė.</p>
+</div></section>
+
+<footer class="band"><div class="wrap mut">Duomenų versija: <span id="ver"></span>. Atvirojo kodo įrankis; skaičiavimo variklis – <code>engine.js</code>.</div></footer>
+<div id="tip" role="status"></div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
